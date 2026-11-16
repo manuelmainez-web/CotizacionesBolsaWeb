@@ -122,6 +122,40 @@ public class IndexModel : PageModel
         return new JsonResult(resultado);
     }
 
+    public async Task<IActionResult> OnGetIndexMoversAsync(CancellationToken cancellationToken)
+    {
+        var indexConfigs = await _dataStore.LoadEntriesAsync<QuoteConfig>(IndicesKey);
+        var movers = await new IndexMoversService(_service).GetMoversAsync(indexConfigs, cancellationToken);
+        var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+
+        IndexMoverDto? ToDto(IndexMoversResult result, IndexMover? mover) => mover == null
+            ? null
+            : new IndexMoverDto(
+                mover.Name ?? string.Empty,
+                mover.Symbol ?? string.Empty,
+                mover.Price.HasValue ? mover.Price.Value.ToString("N2", cultura) : "N/A",
+                mover.PercentChange.HasValue
+                    ? $"{mover.PercentChange.Value.ToString("0.00", cultura)}% {(mover.PercentChange.Value >= 0 ? "\u25B2" : "\u25BC")}"
+                    : "N/A",
+                mover.PercentChange.HasValue && mover.PercentChange.Value >= 0);
+
+        var rows = movers.Select(m => new IndexMoversRowDto(
+            m.IndexName,
+            m.IndexSymbol,
+            Quote.GetFlagUrl(m.CountryCode),
+            m.CountryCode,
+            m.Analyzed,
+            m.Total,
+            ToDto(m, m.Gainer),
+            ToDto(m, m.Loser))).ToList();
+
+        return new JsonResult(rows);
+    }
+
+    private sealed record IndexMoverDto(string Name, string Symbol, string Price, string Percent, bool Up);
+
+    private sealed record IndexMoversRowDto(string IndexName, string IndexSymbol, string FlagUrl, string CountryCode, int Analyzed, int Total, IndexMoverDto? Gainer, IndexMoverDto? Loser);
+
     private sealed record MapIndexDto(string Symbol, string Name, string Price, string Percent, bool Up);
 
     private static readonly HttpClient MoexHttpClient = new() { Timeout = TimeSpan.FromSeconds(10) };

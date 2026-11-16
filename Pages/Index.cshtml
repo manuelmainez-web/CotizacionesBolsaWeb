@@ -174,6 +174,9 @@
                 <button class="nav-link active" id="indices-tab" data-bs-toggle="tab" data-bs-target="#indices-tab-pane" type="button" role="tab" aria-controls="indices-tab-pane" aria-selected="true">Índices</button>
             </li>
             <li class="nav-item" role="presentation">
+                <button class="nav-link" id="movers-tab" data-bs-toggle="tab" data-bs-target="#movers-tab-pane" type="button" role="tab" aria-controls="movers-tab-pane" aria-selected="false">Mayores movimientos</button>
+            </li>
+            <li class="nav-item" role="presentation">
                 <button class="nav-link" id="futures-tab" data-bs-toggle="tab" data-bs-target="#futures-tab-pane" type="button" role="tab" aria-controls="futures-tab-pane" aria-selected="false">Futuros</button>
             </li>
             <li class="nav-item" role="presentation">
@@ -294,6 +297,51 @@
                         </div>
                     </form>
                 </dialog>
+            </div>
+
+            <div class="tab-pane fade" id="movers-tab-pane" role="tabpanel" aria-labelledby="movers-tab">
+                <div class="market-panel market-panel-watchlist">
+                    <div class="panel-head panel-head-row">
+                        <span>Acción que más ha subido por índice <span class="panel-head-subtitle">(sesión actual)</span></span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="market-table market-table-compact market-table-grid">
+                            <thead>
+                                <tr>
+                                    <th>Índice</th>
+                                    <th>Acción</th>
+                                    <th class="text-align-right">Cambio</th>
+                                    <th class="text-align-right">Cotización</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-movers-up">
+                                <tr><td colspan="4">Cargando…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="market-panel mt-4 market-panel-watchlist">
+                    <div class="panel-head panel-head-row">
+                        <span>Acción que más ha bajado por índice <span class="panel-head-subtitle">(sesión actual)</span></span>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="market-table market-table-compact market-table-grid">
+                            <thead>
+                                <tr>
+                                    <th>Índice</th>
+                                    <th>Acción</th>
+                                    <th class="text-align-right">Cambio</th>
+                                    <th class="text-align-right">Cotización</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-movers-down">
+                                <tr><td colspan="4">Cargando…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-2 mb-0" style="font-size: 0.8rem; opacity: 0.7;">Se evalúan los componentes principales de cada índice; los índices sin composición disponible (p. ej. VIX) no se muestran.</p>
+                </div>
             </div>
 
             <div class="tab-pane fade" id="futures-tab-pane" role="tabpanel" aria-labelledby="futures-tab">
@@ -3765,6 +3813,67 @@
 
             setInterval(actualizarDatos, refreshIntervalMs);
             window.refreshPageData = actualizarDatos;
+        })();
+    </script>
+    <script>
+        (function () {
+            var tab = document.getElementById('movers-tab');
+            var tbodyUp = document.getElementById('tbody-movers-up');
+            var tbodyDown = document.getElementById('tbody-movers-down');
+            if (!tab || !tbodyUp || !tbodyDown) {
+                return;
+            }
+
+            var cargando = false;
+
+            function esc(texto) {
+                return String(texto == null ? '' : texto).replace(/[&<>"']/g, function (c) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                });
+            }
+
+            function fila(indice, mover) {
+                var indiceHtml = '<td class="name-cell"><span class="name-with-flag"><img class="flag-badge" src="' + esc(indice.flagUrl) + '" alt="' + esc(indice.countryCode) + '" />' + esc(indice.indexName) + '</span></td>';
+                if (!mover) {
+                    return '<tr>' + indiceHtml + '<td colspan="3">Sin datos</td></tr>';
+                }
+                return '<tr>' + indiceHtml
+                    + '<td>' + esc(mover.name) + ' <span style="opacity:.6">(' + esc(mover.symbol) + ')</span></td>'
+                    + '<td class="text-align-right ' + (mover.up ? 'text-success' : 'text-danger') + '">' + esc(mover.percent) + '</td>'
+                    + '<td class="price-cell text-align-right">' + esc(mover.price) + '</td></tr>';
+            }
+
+            function cargar() {
+                if (cargando) {
+                    return;
+                }
+                cargando = true;
+                fetch('?handler=IndexMovers', { cache: 'no-store' })
+                    .then(function (r) { return r.json(); })
+                    .then(function (filas) {
+                        if (!filas.length) {
+                            var vacio = '<tr><td colspan="4">No hay índices con composición disponible.</td></tr>';
+                            tbodyUp.innerHTML = vacio;
+                            tbodyDown.innerHTML = vacio;
+                            return;
+                        }
+                        tbodyUp.innerHTML = filas.map(function (f) { return fila(f, f.gainer); }).join('');
+                        tbodyDown.innerHTML = filas.map(function (f) { return fila(f, f.loser); }).join('');
+                    })
+                    .catch(function () {
+                        var error = '<tr><td colspan="4">No se pudieron cargar los datos.</td></tr>';
+                        tbodyUp.innerHTML = error;
+                        tbodyDown.innerHTML = error;
+                    })
+                    .then(function () { cargando = false; });
+            }
+
+            tab.addEventListener('shown.bs.tab', cargar);
+            setInterval(function () {
+                if (tab.classList.contains('active') && !document.hidden) {
+                    cargar();
+                }
+            }, 60000);
         })();
     </script>
     <script src="/js/transaction-summary.js"></script>
