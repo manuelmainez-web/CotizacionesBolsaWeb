@@ -3322,6 +3322,24 @@ tr.tx-page-hidden {
   cursor: not-allowed;
 }
 
+/* Espaciador invisible: iguala la altura de fila a la de las tablas con botones de acción. */
+.icon-button-delete.row-height-spacer {
+  visibility: hidden;
+  margin-left: -18px;
+  pointer-events: none;
+}
+
+/* Tablas de Mayores movimientos: sin barra de desplazamiento; los textos largos se recortan con puntos suspensivos. */
+.table-wrap-movers {
+  overflow-x: hidden;
+}
+
+.market-table-movers td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .table-wrap {
   overflow-x: auto;
 }

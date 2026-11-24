@@ -139,7 +139,7 @@ public class IndexModel : PageModel
                     : "N/A",
                 mover.PercentChange.HasValue && mover.PercentChange.Value >= 0);
 
-        var rows = movers.Select(m => new IndexMoversRowDto(
+        var rows = movers.OrderBy(m => GetIndexRegionOrder(m.CountryCode)).Select(m => new IndexMoversRowDto(
             m.IndexName,
             m.IndexSymbol,
             Quote.GetFlagUrl(m.CountryCode),
@@ -147,14 +147,15 @@ public class IndexModel : PageModel
             m.Analyzed,
             m.Total,
             ToDto(m, m.Gainer),
-            ToDto(m, m.Loser))).ToList();
+            ToDto(m, m.Loser),
+            GetIndexRegionOrder(m.CountryCode))).ToList();
 
         return new JsonResult(rows);
     }
 
     private sealed record IndexMoverDto(string Name, string Symbol, string Price, string Percent, bool Up);
 
-    private sealed record IndexMoversRowDto(string IndexName, string IndexSymbol, string FlagUrl, string CountryCode, int Analyzed, int Total, IndexMoverDto? Gainer, IndexMoverDto? Loser);
+    private sealed record IndexMoversRowDto(string IndexName, string IndexSymbol, string FlagUrl, string CountryCode, int Analyzed, int Total, IndexMoverDto? Gainer, IndexMoverDto? Loser, int RegionOrder);
 
     private sealed record MapIndexDto(string Symbol, string Name, string Price, string Percent, bool Up);
 
