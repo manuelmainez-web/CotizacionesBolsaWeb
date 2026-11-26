@@ -29,6 +29,11 @@ public class IndexModel : PageModel
     private const string CashKey = "custom-cash";
     private const string FuturesKey = "custom-futures";
     private const string CommoditiesKey = "custom-commodities";
+    private const string PortfolioSnapshotsKey = "custom-portfolio-snapshots";
+    private const int MaxPortfolioSnapshots = 3660;
+    private static readonly TimeSpan SnapshotSaveInterval = TimeSpan.FromMinutes(10);
+    private static string _lastSnapshotDate = string.Empty;
+    private static DateTime _lastSnapshotSaveUtc = DateTime.MinValue;
 
     private readonly YahooFinanceService _service = new();
     private readonly PensionPlanQuoteService _pensionPlanQuoteService = new();
@@ -52,15 +57,23 @@ public class IndexModel : PageModel
     public string PublicUrl { get; private set; }
 
     private const string RendimientoRefKey = "custom-rendimiento-ref-ing";
+    private const string RendimientoRefTrKey = "custom-rendimiento-ref-tr";
 
     public string RendimientoReferenciaIng { get; private set; } = string.Empty;
+    public string RendimientoReferenciaTr { get; private set; } = string.Empty;
 
     private sealed class RendimientoRefState
     {
         public string Valor { get; set; } = string.Empty;
     }
 
-    public async Task<IActionResult> OnPostRendimientoRefAsync(string? valor)
+    public Task<IActionResult> OnPostRendimientoRefAsync(string? valor) =>
+        SaveRendimientoRefAsync(RendimientoRefKey, valor, (snapshot, referencia) => snapshot with { IngReferencia = referencia });
+
+    public Task<IActionResult> OnPostRendimientoRefTrAsync(string? valor) =>
+        SaveRendimientoRefAsync(RendimientoRefTrKey, valor, (snapshot, referencia) => snapshot with { TrReferencia = referencia });
+
+    private async Task<IActionResult> SaveRendimientoRefAsync(string key, string? valor, Func<PortfolioSnapshot, decimal?, PortfolioSnapshot> aplicarASnapshot)
     {
         var texto = (valor ?? string.Empty).Trim();
         if (!decimal.TryParse(texto, System.Globalization.NumberStyles.Number | System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var importe))
@@ -72,7 +85,18 @@ public class IndexModel : PageModel
             texto = importe.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        var guardado = await _dataStore.SaveJsonAsync(RendimientoRefKey, new RendimientoRefState { Valor = texto });
+        var guardado = await _dataStore.SaveJsonAsync(key, new RendimientoRefState { Valor = texto });
+
+        // Si ya hay foto de hoy, se refleja el nuevo importe de referencia en ella.
+        var today = GetMadridToday().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var snapshots = await _dataStore.LoadEntriesAsync<PortfolioSnapshot>(PortfolioSnapshotsKey);
+        var todayIndex = snapshots.FindIndex(s => s.Date == today);
+        if (todayIndex >= 0)
+        {
+            snapshots[todayIndex] = aplicarASnapshot(snapshots[todayIndex], ParseRendimientoReferencia(texto));
+            await _dataStore.SaveEntriesAsync(PortfolioSnapshotsKey, snapshots);
+        }
+
         return new JsonResult(new { ok = guardado });
     }
 
@@ -98,6 +122,94 @@ public class IndexModel : PageModel
         new("China A50", "XIN9.FGI", null, "CN"),
         new("ASX 200", "^AXJO", null, "AU")
     };
+
+    public async Task<IActionResult> OnGetSnapshotsAsync()
+    {
+        var snapshots = await _dataStore.LoadEntriesAsync<PortfolioSnapshot>(PortfolioSnapshotsKey);
+        return new JsonResult(snapshots.OrderBy(s => s.Date, StringComparer.Ordinal).ToList());
+    }
+
+    private static decimal? ParseRendimientoReferencia(string? texto) =>
+        decimal.TryParse(texto, System.Globalization.NumberStyles.Number | System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var importe)
+            ? Math.Round(importe, 2)
+            : null;
+
+    private static DateTime GetMadridToday()
+    {
+        try
+        {
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, TimeZoneInfo.FindSystemTimeZoneById("Europe/Madrid")).Date;
+        }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return DateTime.Now.Date;
+        }
+    }
+
+    // Guarda (o actualiza) la foto del día con el patrimonio actual. Se omite si falta algún precio de
+    // ETF/fondo (p. ej. Yahoo caído) para no registrar un total artificialmente bajo.
+    private async Task SaveDailySnapshotAsync()
+    {
+        var total = TotalGeneralConCuentasYEfectivo;
+        if (total <= 0m)
+        {
+            return;
+        }
+
+        var allPriced =
+            EtfHoldings.All(h => (Etfs.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m) &&
+            FundHoldings.All(h => (Funds.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m);
+        if (!allPriced)
+        {
+            return;
+        }
+
+        var today = GetMadridToday().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+        // La página se refresca cada pocos segundos: se evita leer/escribir el almacén en cada petición.
+        if (today == _lastSnapshotDate && DateTime.UtcNow - _lastSnapshotSaveUtc < SnapshotSaveInterval)
+        {
+            return;
+        }
+
+        var snapshot = new PortfolioSnapshot(
+            today,
+            Math.Round(total, 2),
+            Math.Round(PositionsCurrentValue, 2),
+            Math.Round(CheckingAccountsTotalValue, 2),
+            Math.Round(CashTotalValue, 2),
+            Math.Round(TotalPurchaseValue, 2),
+            Math.Round(IngCurrentValue, 2),
+            ParseRendimientoReferencia(RendimientoReferenciaIng),
+            Math.Round(TrCurrentValue, 2),
+            ParseRendimientoReferencia(RendimientoReferenciaTr));
+
+        var snapshots = await _dataStore.LoadEntriesAsync<PortfolioSnapshot>(PortfolioSnapshotsKey);
+        var existingIndex = snapshots.FindIndex(s => s.Date == today);
+        if (existingIndex >= 0)
+        {
+            if (snapshots[existingIndex] == snapshot)
+            {
+                _lastSnapshotDate = today;
+                _lastSnapshotSaveUtc = DateTime.UtcNow;
+                return;
+            }
+
+            snapshots[existingIndex] = snapshot;
+        }
+        else
+        {
+            snapshots.Add(snapshot);
+        }
+
+        snapshots = snapshots
+            .OrderBy(s => s.Date, StringComparer.Ordinal)
+            .TakeLast(MaxPortfolioSnapshots)
+            .ToList();
+        await _dataStore.SaveEntriesAsync(PortfolioSnapshotsKey, snapshots);
+        _lastSnapshotDate = today;
+        _lastSnapshotSaveUtc = DateTime.UtcNow;
+    }
 
     public async Task<IActionResult> OnGetMapIndicesAsync(CancellationToken cancellationToken)
     {
@@ -1448,6 +1560,7 @@ public class IndexModel : PageModel
         CapitalState = await _dataStore.LoadJsonAsync<CapitalInputs>(CapitalKey)
             ?? new CapitalInputs { Intereses = HaciendaState.OtrosRendimientos };
         RendimientoReferenciaIng = (await _dataStore.LoadJsonAsync<RendimientoRefState>(RendimientoRefKey))?.Valor ?? string.Empty;
+        RendimientoReferenciaTr = (await _dataStore.LoadJsonAsync<RendimientoRefState>(RendimientoRefTrKey))?.Valor ?? string.Empty;
 
         if (!await _dataStore.ExistsAsync(IndicesKey))
         {
@@ -1716,6 +1829,8 @@ public class IndexModel : PageModel
         }
 
         CashHoldings = await _dataStore.LoadEntriesAsync<CashHolding>(CashKey);
+
+        await SaveDailySnapshotAsync();
     }
 
     private static string ResolveCheckingAccountName(string? entidad) => entidad?.Trim().ToUpperInvariant() switch

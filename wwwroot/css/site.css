@@ -5262,6 +5262,14 @@ tr.tx-page-hidden {
     color: #d8e5f6;
   }
 
+  #broker-tr-tab-pane .summary-panel-tr .rendimiento-ref-result.rendimiento-ref-positivo {
+    color: #22c55e;
+  }
+
+  #broker-tr-tab-pane .summary-panel-tr .rendimiento-ref-result.rendimiento-ref-negativo {
+    color: #ef4444;
+  }
+
   #broker-tr-tab-pane .market-panel {
     background: rgba(14, 22, 30, 0.9);
     border: 1px solid rgba(148, 163, 184, 0.12);
@@ -5485,5 +5493,56 @@ tr.tx-page-hidden {
 
   #broker-tr-tab-pane .market-panel .form-error-banner {
     color: #ff8a9a;
+  }
+}
+
+/* Evolución del patrimonio (snapshots diarios) */
+.snapshot-box {
+  width: 100%;
+}
+
+.snapshot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.snapshot-range-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.snapshot-summary {
+  font-size: 0.85rem;
+  opacity: 0.9;
+}
+
+.snapshot-summary .snapshot-up {
+  color: #4ade80;
+}
+
+.snapshot-summary .snapshot-down {
+  color: #f87171;
+}
+
+.snapshot-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+
+.snapshot-empty {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+@media print {
+  #snapshot-panel {
+    display: none !important;
   }
 }

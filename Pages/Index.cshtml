@@ -161,6 +161,30 @@
         </div>
     </div>
 
+    <div class="world-markets-panel" id="snapshot-panel" data-snapshot-panel="patrimonio">
+        <div class="summary-strip-label world-markets-label" id="snapshot-strip-label">
+            <button type="button" class="btn-toggle-summary" data-toggle-target="summary-strip-snapshots" data-toggle-name="evolución del patrimonio" title="Mostrar evolución del patrimonio" aria-expanded="false"></button>
+            <span class="world-markets-title">EVOLUCIÓN DEL PATRIMONIO</span>
+        </div>
+        <div class="world-markets-body is-collapsed" id="summary-strip-snapshots">
+            <div class="snapshot-box">
+                <div class="snapshot-toolbar">
+                    <span class="snapshot-range-buttons" role="group" aria-label="Periodo">
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="30">1 mes</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="90">3 meses</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="365">1 año</button>
+                        <button type="button" class="mini-button" data-snapshot-range="0">Todo</button>
+                    </span>
+                    <span class="snapshot-summary"></span>
+                </div>
+                <div class="snapshot-canvas-wrap">
+                    <canvas></canvas>
+                </div>
+                <p class="snapshot-empty" hidden>Todavía no hay histórico. Se guarda una foto del importe total cada día que se abre la página.</p>
+            </div>
+        </div>
+    </div>
+
     <div class="blank-line-1"></div>
 
     <div class="control-cotizaciones-title">
@@ -1930,6 +1954,30 @@
         </div>
     </div>
 
+    <div class="world-markets-panel" id="snapshot-panel-ing" data-snapshot-panel="rendimiento" data-snapshot-broker="ing" data-snapshot-label="Importe total ING Direct">
+        <div class="summary-strip-label world-markets-label">
+            <button type="button" class="btn-toggle-summary" data-toggle-target="summary-strip-snapshots-ing" data-toggle-name="evolución del rendimiento temporal" title="Mostrar evolución del rendimiento temporal" aria-expanded="false"></button>
+            <span class="world-markets-title">EVOLUCIÓN DEL IMPORTE DE REFERENCIA PARA RENDIMIENTO TEMPORAL (ING DIRECT)</span>
+        </div>
+        <div class="world-markets-body is-collapsed" id="summary-strip-snapshots-ing">
+            <div class="snapshot-box">
+                <div class="snapshot-toolbar">
+                    <span class="snapshot-range-buttons" role="group" aria-label="Periodo">
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="30">1 mes</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="90">3 meses</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="365">1 año</button>
+                        <button type="button" class="mini-button" data-snapshot-range="0">Todo</button>
+                    </span>
+                    <span class="snapshot-summary"></span>
+                </div>
+                <div class="snapshot-canvas-wrap">
+                    <canvas></canvas>
+                </div>
+                <p class="snapshot-empty" hidden>Todavía no hay histórico de ING Direct. Se guarda una foto cada día que se abre la página, junto con el importe de referencia vigente.</p>
+            </div>
+        </div>
+    </div>
+
     <div class="market-panel ing-panel mt-4">
         <div class="panel-head panel-head-row">
             <span>
@@ -2183,6 +2231,37 @@
             <div class="summary-box @(Model.TrGainValue >= 0 ? "gain" : "loss")">
                 <span>Importe total</span>
                 <strong>@((Model.TrPurchaseValue + Model.TrGainValue).ToString("#,##0.00 €"))</strong>
+            </div>
+            <div class="rendimiento-ref-panel" id="rendimiento-ref-tr" data-valor="@Model.RendimientoReferenciaTr" data-total="@((Model.TrPurchaseValue + Model.TrGainValue).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture))">
+                @Html.AntiForgeryToken()
+                <label class="rendimiento-ref-label" for="rendimiento-ref-tr-input">Importe de referencia para Rendimiento temporal:</label>
+                <input type="text" inputmode="decimal" autocomplete="off" class="rendimiento-ref-input" id="rendimiento-ref-tr-input" />
+                <span class="rendimiento-ref-total notranslate" translate="no">@((Model.TrPurchaseValue + Model.TrGainValue).ToString("#,##0.00 €")) =</span>
+                <input type="text" readonly tabindex="-1" class="rendimiento-ref-input rendimiento-ref-result" id="rendimiento-ref-tr-result" aria-label="Importe total Trade Republic menos importe de referencia" />
+            </div>
+        </div>
+    </div>
+
+    <div class="world-markets-panel" id="snapshot-panel-tr" data-snapshot-panel="rendimiento" data-snapshot-broker="tr" data-snapshot-label="Importe total Trade Republic">
+        <div class="summary-strip-label world-markets-label">
+            <button type="button" class="btn-toggle-summary" data-toggle-target="summary-strip-snapshots-tr" data-toggle-name="evolución del rendimiento temporal" title="Mostrar evolución del rendimiento temporal" aria-expanded="false"></button>
+            <span class="world-markets-title">EVOLUCIÓN DEL IMPORTE DE REFERENCIA PARA RENDIMIENTO TEMPORAL (TRADE REPUBLIC)</span>
+        </div>
+        <div class="world-markets-body is-collapsed" id="summary-strip-snapshots-tr">
+            <div class="snapshot-box">
+                <div class="snapshot-toolbar">
+                    <span class="snapshot-range-buttons" role="group" aria-label="Periodo">
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="30">1 mes</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="90">3 meses</button>
+                        <button type="button" class="mini-button mini-button-secondary" data-snapshot-range="365">1 año</button>
+                        <button type="button" class="mini-button" data-snapshot-range="0">Todo</button>
+                    </span>
+                    <span class="snapshot-summary"></span>
+                </div>
+                <div class="snapshot-canvas-wrap">
+                    <canvas></canvas>
+                </div>
+                <p class="snapshot-empty" hidden>Todavía no hay histórico de Trade Republic. Se guarda una foto cada día que se abre la página, junto con el importe de referencia vigente.</p>
             </div>
         </div>
     </div>
@@ -3234,6 +3313,195 @@
 </div>
 
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script>
+        (function () {
+            var paneles = document.querySelectorAll('[data-snapshot-panel]');
+            if (!paneles.length || typeof Chart === 'undefined') {
+                return;
+            }
+
+            var euros = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+            var promesaDatos = null;
+
+            // Los datos se piden una sola vez y se comparten entre todos los gráficos de evolución.
+            function cargarDatos() {
+                if (!promesaDatos) {
+                    promesaDatos = fetch('?handler=Snapshots', { headers: { 'Accept': 'application/json' } })
+                        .then(function (r) { return r.ok ? r.json() : []; })
+                        .catch(function () { return []; })
+                        .then(function (json) { return Array.isArray(json) ? json : []; });
+                }
+                return promesaDatos;
+            }
+
+            function formatearFecha(texto) {
+                var p = texto.split('-');
+                return p[2] + '/' + p[1] + '/' + p[0];
+            }
+
+            function signo(n) {
+                return n >= 0 ? '+' : '';
+            }
+
+            function textoVariacion(diff, base) {
+                var pct = base ? (diff / Math.abs(base)) * 100 : 0;
+                return signo(diff) + euros.format(diff) + ' (' + signo(pct) + pct.toFixed(2).replace('.', ',') + '%)';
+            }
+
+            function ponerResumen(elemento, etiqueta, diff, base) {
+                elemento.textContent = '';
+                var span = document.createElement('span');
+                span.className = diff >= 0 ? 'snapshot-up' : 'snapshot-down';
+                span.textContent = textoVariacion(diff, base);
+                elemento.appendChild(document.createTextNode(etiqueta));
+                elemento.appendChild(span);
+            }
+
+            var opcionesComunes = {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false }
+            };
+
+            function tooltipEuros() {
+                return { callbacks: { label: function (c) { return c.dataset.label + ': ' + euros.format(c.parsed.y); } } };
+            }
+
+            // Patrimonio: importe total frente a lo invertido en posiciones.
+            function configPatrimonio(vista, resumen) {
+                var primero = vista[0].total;
+                var ultimo = vista[vista.length - 1].total;
+                ponerResumen(resumen, 'Variación del periodo: ', ultimo - primero, primero);
+
+                return {
+                    type: 'line',
+                    data: {
+                        labels: vista.map(function (s) { return formatearFecha(s.date); }),
+                        datasets: [
+                            { label: 'Importe total', data: vista.map(function (s) { return s.total; }), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.15)', fill: true, tension: 0.2, pointRadius: vista.length > 60 ? 0 : 3 },
+                            { label: 'Invertido en posiciones', data: vista.map(function (s) { return s.invested; }), borderColor: '#a3a3a3', borderDash: [6, 4], fill: false, tension: 0.2, pointRadius: 0 }
+                        ]
+                    },
+                    options: Object.assign({}, opcionesComunes, {
+                        plugins: { tooltip: tooltipEuros() },
+                        scales: { y: { ticks: { callback: function (v) { return euros.format(v); } } } }
+                    })
+                };
+            }
+
+            // Rendimiento temporal de un broker: importe total, importe de referencia y su diferencia (eje derecho).
+            // claveTotal/claveRef son los campos del snapshot (p. ej. ingTotal/ingReferencia o trTotal/trReferencia).
+            function configRendimiento(vista, resumen, claveTotal, claveRef, etiquetaTotal) {
+                var hayRef = function (s) { return s[claveRef] !== null && s[claveRef] !== undefined; };
+                var rend = function (s) { return s[claveTotal] - s[claveRef]; };
+                var conRef = vista.filter(hayRef);
+                if (conRef.length > 0) {
+                    var primero = conRef[0];
+                    var ultimo = conRef[conRef.length - 1];
+                    ponerResumen(resumen, 'Rendimiento temporal actual: ' + euros.format(rend(ultimo)) + ' · Variación del periodo: ', rend(ultimo) - rend(primero), rend(primero));
+                } else {
+                    var p = vista[0][claveTotal];
+                    var u = vista[vista.length - 1][claveTotal];
+                    ponerResumen(resumen, 'Variación del ' + etiquetaTotal.toLowerCase() + ': ', u - p, p);
+                }
+
+                return {
+                    type: 'line',
+                    data: {
+                        labels: vista.map(function (s) { return formatearFecha(s.date); }),
+                        datasets: [
+                            { label: etiquetaTotal, data: vista.map(function (s) { return s[claveTotal]; }), borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.12)', fill: true, tension: 0.2, pointRadius: vista.length > 60 ? 0 : 3, yAxisID: 'y' },
+                            { label: 'Importe de referencia', data: vista.map(function (s) { return hayRef(s) ? s[claveRef] : null; }), borderColor: '#a3a3a3', borderDash: [6, 4], fill: false, tension: 0, pointRadius: 0, spanGaps: true, yAxisID: 'y' },
+                            { label: 'Rendimiento temporal (total - referencia)', data: vista.map(function (s) { return hayRef(s) ? rend(s) : null; }), borderColor: '#4ade80', fill: false, tension: 0.2, pointRadius: vista.length > 60 ? 0 : 3, spanGaps: true, yAxisID: 'y1' }
+                        ]
+                    },
+                    options: Object.assign({}, opcionesComunes, {
+                        plugins: { tooltip: tooltipEuros() },
+                        scales: {
+                            y: { position: 'left', ticks: { callback: function (v) { return euros.format(v); } } },
+                            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: function (v) { return euros.format(v); } } }
+                        }
+                    })
+                };
+            }
+
+            paneles.forEach(function (panel) {
+                var tipo = panel.getAttribute('data-snapshot-panel');
+                var broker = panel.getAttribute('data-snapshot-broker') || 'ing';
+                var claveTotal = broker + 'Total';
+                var claveRef = broker + 'Referencia';
+                var etiquetaTotal = panel.getAttribute('data-snapshot-label') || 'Importe total';
+                var cuerpo = panel.querySelector('.world-markets-body');
+                var boton = panel.querySelector('[data-toggle-target]');
+                var canvas = panel.querySelector('canvas');
+                var vacio = panel.querySelector('.snapshot-empty');
+                var resumen = panel.querySelector('.snapshot-summary');
+                if (!cuerpo || !boton || !canvas) {
+                    return;
+                }
+
+                var datos = null;
+                var grafico = null;
+                var dias = 0;
+
+                function filtrar() {
+                    var lista = datos;
+                    if (tipo === 'rendimiento') {
+                        lista = lista.filter(function (s) { return s[claveTotal] !== null && s[claveTotal] !== undefined; });
+                    }
+                    if (!dias) {
+                        return lista;
+                    }
+                    var limite = new Date();
+                    limite.setDate(limite.getDate() - dias);
+                    var texto = limite.toISOString().substring(0, 10);
+                    return lista.filter(function (s) { return s.date >= texto; });
+                }
+
+                function pintar() {
+                    var vista = filtrar();
+                    vacio.hidden = vista.length > 0;
+                    canvas.parentElement.hidden = vista.length === 0;
+
+                    if (grafico) {
+                        grafico.destroy();
+                        grafico = null;
+                    }
+                    if (vista.length === 0) {
+                        resumen.textContent = '';
+                        return;
+                    }
+
+                    var config = tipo === 'rendimiento' ? configRendimiento(vista, resumen, claveTotal, claveRef, etiquetaTotal) : configPatrimonio(vista, resumen);
+                    grafico = new Chart(canvas, config);
+                }
+
+                boton.addEventListener('click', function () {
+                    if (cuerpo.classList.contains('is-collapsed') || datos !== null) {
+                        return;
+                    }
+                    datos = [];
+                    cargarDatos().then(function (json) {
+                        datos = json;
+                        pintar();
+                    });
+                });
+
+                panel.querySelectorAll('[data-snapshot-range]').forEach(function (b) {
+                    b.addEventListener('click', function () {
+                        dias = parseInt(b.getAttribute('data-snapshot-range'), 10) || 0;
+                        panel.querySelectorAll('[data-snapshot-range]').forEach(function (o) {
+                            o.classList.toggle('mini-button-secondary', o !== b);
+                        });
+                        if (datos !== null) {
+                            pintar();
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
     <script>
         (function () {
             var clocks = document.querySelectorAll('[data-es-clock]');
@@ -3773,8 +4041,8 @@
                             var actual = document.getElementById(id);
                             var nuevo = docNuevo.getElementById(id);
                             if (actual && nuevo) {
-                                var panelRef = actual.querySelector('#rendimiento-ref-ing');
-                                var panelRefNuevo = nuevo.querySelector('#rendimiento-ref-ing');
+                                var panelRef = actual.querySelector('.rendimiento-ref-panel');
+                                var panelRefNuevo = nuevo.querySelector('.rendimiento-ref-panel');
 
                                 if (panelRef && panelRefNuevo) {
                                     // El panel "Importe de referencia" conserva sus cajas de texto (y el foco):
@@ -3785,7 +4053,7 @@
                                         }
                                     });
                                     Array.prototype.slice.call(nuevo.children).forEach(function (hijo) {
-                                        if (hijo.id !== 'rendimiento-ref-ing') {
+                                        if (!hijo.classList.contains('rendimiento-ref-panel')) {
                                             actual.insertBefore(document.importNode(hijo, true), panelRef);
                                         }
                                     });

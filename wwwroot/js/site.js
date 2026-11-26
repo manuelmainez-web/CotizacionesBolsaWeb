@@ -1619,18 +1619,19 @@ function imprimirConNumeracion(bodyClass, opciones) {
     ventana.document.head.appendChild(scriptPaged);
 }
 
-// Panel "Importe de referencia para Rendimiento temporal" (resumen INGDIRECT):
-// resultado = importe total de ING Direct - importe de referencia.
+// Panel "Importe de referencia para Rendimiento temporal" (resumen INGDIRECT y Trade Republic):
+// resultado = importe total del broker - importe de referencia.
 (function () {
-    var panel = document.getElementById('rendimiento-ref-ing');
-    var entrada = document.getElementById('rendimiento-ref-ing-input');
-    var resultado = document.getElementById('rendimiento-ref-ing-result');
+    function iniciarImporteReferencia(sufijo, manejador) {
+    var panel = document.getElementById('rendimiento-ref-' + sufijo);
+    var entrada = document.getElementById('rendimiento-ref-' + sufijo + '-input');
+    var resultado = document.getElementById('rendimiento-ref-' + sufijo + '-result');
     if (!panel || !entrada || !resultado) {
         return;
     }
 
     var formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-    var claveAlmacen = 'rendimiento-ref-ing';
+    var claveAlmacen = 'rendimiento-ref-' + sufijo;
 
     function leerImporte(valorTexto) {
         var texto = (valorTexto || '').replace(/[€\s]/g, '');
@@ -1669,7 +1670,7 @@ function imprimirConNumeracion(bodyClass, opciones) {
             return;
         }
 
-        fetch(window.location.pathname + '?handler=RendimientoRef', {
+        fetch(window.location.pathname + '?handler=' + manejador, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
@@ -1706,6 +1707,10 @@ function imprimirConNumeracion(bodyClass, opciones) {
 
     mostrarComoMoneda();
     recalcular();
+    }
+
+    iniciarImporteReferencia('ing', 'RendimientoRef');
+    iniciarImporteReferencia('tr', 'RendimientoRefTr');
 })();
 
 // Control del tiempo (junto al código QR): tiempo actual, temperatura y
