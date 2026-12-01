@@ -1049,7 +1049,8 @@ tr.tx-page-hidden {
   color: #fff;
 }
 
-#btn-print-historico {
+#btn-print-historico,
+#btn-exit-historico {
   padding: 0.45rem 0.75rem;
   font-size: 0.82rem;
 }
