@@ -361,6 +361,12 @@ body.wco-active .topbar-datetime {
   margin-top: 0;
 }
 
+.historico-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .quick-links {
   display: flex;
   align-items: center;

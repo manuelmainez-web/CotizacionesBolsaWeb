@@ -15,9 +15,14 @@
             </h1>
             <p class="portfolio-subtitle">@Model.DisplaySymbol · Progresión de la cotización en el tiempo</p>
         </div>
-        <button type="button" id="btn-print-historico" class="btn-refresh no-print" title="Imprimir">
-            🖨️ Imprimir
-        </button>
+        <div class="historico-actions no-print">
+            <button type="button" id="btn-print-historico" class="btn-refresh no-print" title="Imprimir">
+                🖨️ Imprimir
+            </button>
+            <button type="button" id="btn-exit-historico" class="btn-refresh no-print" title="Salir">
+                ✖ Salir
+            </button>
+        </div>
     </div>
 
     @if (Model.HasData && Model.RentabilidadPeriodos.Count > 0)
@@ -358,6 +363,21 @@
         boton.addEventListener('click', function () {
             window.print();
         });
+
+        var salir = document.getElementById('btn-exit-historico');
+        if (salir) {
+            // El detalle se abre en una ventana emergente: se cierra; si el navegador no lo permite, se vuelve atrás o al inicio.
+            salir.addEventListener('click', function () {
+                window.close();
+                setTimeout(function () {
+                    if (window.history.length > 1) {
+                        window.history.back();
+                    } else {
+                        window.location.href = '/';
+                    }
+                }, 150);
+            });
+        }
     })();
 </script>
 
