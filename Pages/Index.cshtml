@@ -3505,6 +3505,18 @@
         })();
     </script>
     <script>
+        // Al terminar la sesión (cerrar pestaña/ventana) se pide al servidor que guarde la foto del patrimonio.
+        (function () {
+            if (!navigator.sendBeacon) {
+                return;
+            }
+
+            window.addEventListener('pagehide', function () {
+                navigator.sendBeacon('?handler=SessionEnd');
+            });
+        })();
+    </script>
+    <script>
         (function () {
             var clocks = document.querySelectorAll('[data-es-clock]');
             if (!clocks.length) {

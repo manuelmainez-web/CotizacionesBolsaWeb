@@ -34,6 +34,8 @@ public class IndexModel : PageModel
     private static readonly TimeSpan SnapshotSaveInterval = TimeSpan.FromMinutes(10);
     private static string _lastSnapshotDate = string.Empty;
     private static DateTime _lastSnapshotSaveUtc = DateTime.MinValue;
+    private static DateTime _lastSessionEndSaveUtc = DateTime.MinValue;
+    private bool _forceSnapshot;
 
     private readonly YahooFinanceService _service = new();
     private readonly PensionPlanQuoteService _pensionPlanQuoteService = new();
@@ -129,6 +131,22 @@ public class IndexModel : PageModel
         return new JsonResult(snapshots.OrderBy(s => s.Date, StringComparer.Ordinal).ToList());
     }
 
+    // El navegador avisa al cerrar la pestaña/ventana (sendBeacon): se recalcula el patrimonio y se guarda
+    // la foto del día aunque el intervalo de guardado no haya vencido. Un mínimo de 1 minuto entre avisos
+    // evita recalcular todo en recargas o navegaciones consecutivas.
+    public async Task<IActionResult> OnPostSessionEndAsync()
+    {
+        if (DateTime.UtcNow - _lastSessionEndSaveUtc < TimeSpan.FromMinutes(1))
+        {
+            return new NoContentResult();
+        }
+
+        _lastSessionEndSaveUtc = DateTime.UtcNow;
+        _forceSnapshot = true;
+        await OnGetAsync();
+        return new NoContentResult();
+    }
+
     private static decimal? ParseRendimientoReferencia(string? texto) =>
         decimal.TryParse(texto, System.Globalization.NumberStyles.Number | System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out var importe)
             ? Math.Round(importe, 2)
@@ -167,7 +185,7 @@ public class IndexModel : PageModel
         var today = GetMadridToday().ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
         // La página se refresca cada pocos segundos: se evita leer/escribir el almacén en cada petición.
-        if (today == _lastSnapshotDate && DateTime.UtcNow - _lastSnapshotSaveUtc < SnapshotSaveInterval)
+        if (!_forceSnapshot && today == _lastSnapshotDate && DateTime.UtcNow - _lastSnapshotSaveUtc < SnapshotSaveInterval)
         {
             return;
         }
