@@ -3478,7 +3478,9 @@
                 }
 
                 boton.addEventListener('click', function () {
-                    if (cuerpo.classList.contains('is-collapsed') || datos !== null) {
+                    // Este listener se ejecuta antes que el manejador global que despliega el panel,
+                    // por lo que no se puede comprobar aquí el estado "is-collapsed".
+                    if (datos !== null) {
                         return;
                     }
                     datos = [];
