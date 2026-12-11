@@ -29,7 +29,10 @@ public sealed class Quote
     public long? Volume { get; set; }
     public DateTimeOffset? LastUpdated { get; set; }
 
-    public string CurrencySymbol => CountryCode switch
+    // Se rellena cuando el precio ya se ha convertido a euros (p. ej. valores de EE. UU. de la cartera).
+    public bool ConvertedToEur { get; set; }
+
+    public string CurrencySymbol => ConvertedToEur ? "€" : CountryCode switch
     {
         "US" => "$",
         "GB" => "£",

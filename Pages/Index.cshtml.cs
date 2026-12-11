@@ -1674,6 +1674,7 @@ public class IndexModel : PageModel
         Etfs = await _service.GetQuotesAsync(etfConfigs);
         Funds = fundConfigs.Count > 0 ? await _service.GetQuotesAsync(fundConfigs) : new List<Quote>();
         PortfolioStocks = stockHoldingConfigs.Count > 0 ? await _service.GetQuotesAsync(stockHoldingConfigs) : new List<Quote>();
+        await _service.ConvertUsdQuotesToEurAsync(PortfolioStocks);
         EtfsControl = etfControlConfigs.Count > 0 ? await _service.GetQuotesAsync(etfControlConfigs) : new List<Quote>();
 
         List<QuoteConfig> futuresConfigs;

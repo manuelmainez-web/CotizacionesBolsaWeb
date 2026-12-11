@@ -54,6 +54,57 @@ public sealed class YahooFinanceService
         return results;
     }
 
+    private static readonly TimeSpan EurUsdCacheDuration = TimeSpan.FromMinutes(10);
+    private decimal? _eurUsdRate;
+    private DateTimeOffset _eurUsdFetchedAt = DateTimeOffset.MinValue;
+
+    private async Task<decimal?> GetEurUsdRateAsync(CancellationToken cancellationToken)
+    {
+        if (_eurUsdRate.HasValue && DateTimeOffset.UtcNow - _eurUsdFetchedAt < EurUsdCacheDuration)
+        {
+            return _eurUsdRate;
+        }
+
+        var fx = await GetQuoteFromYahooAsync(new QuoteConfig("EUR/USD", "EURUSD=X"), "EURUSD=X", cancellationToken);
+        if (fx?.Price is > 0m)
+        {
+            _eurUsdRate = fx.Price;
+            _eurUsdFetchedAt = DateTimeOffset.UtcNow;
+        }
+
+        return _eurUsdRate;
+    }
+
+    // Convierte a euros los precios de los valores de EE. UU. (cotizan en USD). Si no hay tipo de cambio, no toca nada.
+    public async Task ConvertUsdQuotesToEurAsync(IEnumerable<Quote> quotes, CancellationToken cancellationToken = default)
+    {
+        var usQuotes = quotes
+            .Where(q => string.Equals(q.CountryCode, "US", StringComparison.OrdinalIgnoreCase) && q.Price.HasValue && !q.ConvertedToEur)
+            .ToList();
+        if (usQuotes.Count == 0)
+        {
+            return;
+        }
+
+        var rate = await GetEurUsdRateAsync(cancellationToken);
+        if (rate is not > 0m)
+        {
+            return;
+        }
+
+        static decimal? ToEur(decimal? value, decimal rate) => value.HasValue ? value.Value / rate : null;
+
+        foreach (var quote in usQuotes)
+        {
+            quote.Price = ToEur(quote.Price, rate.Value);
+            quote.Open = ToEur(quote.Open, rate.Value);
+            quote.PreviousClose = ToEur(quote.PreviousClose, rate.Value);
+            quote.High = ToEur(quote.High, rate.Value);
+            quote.Low = ToEur(quote.Low, rate.Value);
+            quote.ConvertedToEur = true;
+        }
+    }
+
     public async Task<List<(DateTimeOffset Date, decimal Open, decimal High, decimal Low, decimal Close, long Volume)>> GetHistoryAsync(string symbol, string range, string interval, CancellationToken cancellationToken = default)
     {
         var resolvedSymbol = ResolveSymbol(symbol);
