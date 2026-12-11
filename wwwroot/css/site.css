@@ -1260,6 +1260,26 @@ tr.tx-page-hidden {
   .world-markets-panel[data-snapshot-panel="rendimiento"] .world-markets-title {
     color: #edf6ff;
   }
+
+  /* Mismo formato que el panel "Resumen total de las posiciones": cabecera y texto explicativo a todo el ancho. */
+  .world-markets-panel[data-snapshot-panel="rendimiento"] {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .world-markets-panel[data-snapshot-panel="rendimiento"] .world-markets-label,
+  .world-markets-panel[data-snapshot-panel="rendimiento"]:has(.world-markets-body:not(.is-collapsed)) .world-markets-label {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, rgba(22, 35, 48, 0.96) 0%, rgba(14, 22, 30, 0.95) 100%);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    color: #edf6ff;
+  }
+
+  .world-markets-panel[data-snapshot-panel="rendimiento"] .world-markets-body {
+    padding: 12px;
+  }
 }
 
 .summary-label-gain {
