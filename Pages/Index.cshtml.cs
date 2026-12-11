@@ -176,7 +176,8 @@ public class IndexModel : PageModel
 
         var allPriced =
             EtfHoldings.All(h => (Etfs.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m) &&
-            FundHoldings.All(h => (Funds.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m);
+            FundHoldings.All(h => (Funds.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m) &&
+            StockHoldings.All(h => (PortfolioStocks.FirstOrDefault(q => q.Symbol == h.Symbol)?.Price ?? 0m) > 0m);
         if (!allPriced)
         {
             return;
@@ -1511,7 +1512,7 @@ public class IndexModel : PageModel
 
     public decimal PensionPlansTotalValue => PensionPlans.Sum(p => p.Participaciones * p.ValorLiquidativo);
     public decimal CarteraValoresCurrentValue => EtfsCurrentValue + FundsCurrentValue + StockHoldingsCurrentValue + PensionPlansTotalValue;
-    public decimal PositionsCurrentValue => EtfsCurrentValue + FundsCurrentValue + PensionPlansTotalValue;
+    public decimal PositionsCurrentValue => CarteraValoresCurrentValue;
     public decimal CheckingAccountsTotalValue => CheckingAccounts.Sum(a => a.Balance);
     public decimal CashTotalValue => CashHoldings.Sum(c => c.Amount);
     public decimal TotalGeneralConCuentasYEfectivo => PositionsCurrentValue + CheckingAccountsTotalValue + CashTotalValue;
