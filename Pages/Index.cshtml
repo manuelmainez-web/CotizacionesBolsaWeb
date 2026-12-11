@@ -1701,14 +1701,14 @@
             <input type="hidden" id="transaction-broker-field" name="broker" />
             <input type="hidden" id="transaction-row-id-field" name="id" />
             <label>
-                Título de cartera
-                <select id="transaction-title-field" name="titulo" required>
-                    <option value="" selected disabled>Selecciona un título</option>
+                Título (ISIN o nombre)
+                <input type="text" id="transaction-title-field" name="titulo" list="transaction-title-options" required maxlength="200" autocomplete="off" placeholder="Ej. LU1681043941" />
+                <datalist id="transaction-title-options">
                     @foreach (var title in Model.AvailableTransactionTitles)
                     {
-                        <option value="@title">@title</option>
+                        <option value="@title"></option>
                     }
-                </select>
+                </datalist>
             </label>
             <label>
                 Tipo de operación
@@ -3932,17 +3932,6 @@
                 document.getElementById('transaction-dialog-title').textContent = (editing ? 'Editar ' : 'Añadir ') + (type === 'purchase' ? 'compra' : 'venta');
                 document.getElementById('transaction-operation-field').value = type === 'purchase' ? 'COMPRA' : 'VENTA';
 
-                if (title) {
-                    var exists = Array.prototype.some.call(titleField.options, function (option) {
-                        return option.value === title;
-                    });
-                    if (!exists) {
-                        var extraOption = document.createElement('option');
-                        extraOption.value = title;
-                        extraOption.textContent = title;
-                        titleField.appendChild(extraOption);
-                    }
-                }
                 titleField.value = title;
 
                 document.getElementById('transaction-quantity-field').value = editing ? (editButton.getAttribute('data-numero') || '') : '';
