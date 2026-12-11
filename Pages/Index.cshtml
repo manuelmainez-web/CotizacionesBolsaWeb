@@ -2076,6 +2076,7 @@
                                                     <th>Título</th>
                                                     <th>Tipo operación</th>
                                                     <th class="text-align-right">N.º títulos</th>
+                                                    <th class="text-align-right">Precio del título</th>
                                                     <th class="text-align-right">Importe total</th>
                                                     <th class="text-align-right">Fecha de la operación</th>
                                                     <th style="width: 96px;"></th>
@@ -2088,6 +2089,7 @@
                                                         <td><span class="transaction-title-isin">@(string.IsNullOrWhiteSpace(paneGroup.Isin) ? "—" : paneGroup.Isin)</span>@if (!string.IsNullOrWhiteSpace(paneGroup.Nombre)) {<br /><span class="transaction-title-name">@paneGroup.Nombre</span>}</td>
                                                         <td>@row.TipoOperacion</td>
                                                         <td class="text-align-right">@row.NumeroTitulos.ToString("#,##0.######", esCulture)</td>
+                                                        <td class="text-align-right">@(row.NumeroTitulos == 0 ? "—" : (Math.Abs(row.ImporteTotal) / Math.Abs(row.NumeroTitulos)).ToString("#,##0.00## €", esCulture))</td>
                                                         <td class="text-align-right price-cell">@((kind.Sign * Math.Abs(row.ImporteTotal)).ToString("+#,##0.00 €;-#,##0.00 €;0.00 €", esCulture))</td>
                                                         <td class="text-align-right">@row.FechaOperacion.ToString("dd/MM/yyyy")</td>
                                                         <td class="delete-cell">
@@ -2291,6 +2293,7 @@
                                 <th>Título</th>
                                 <th>Tipo operación</th>
                                 <th class="text-align-right">N.º títulos</th>
+                                <th class="text-align-right">Precio del título</th>
                                 <th class="text-align-right">Importe total</th>
                                 <th class="text-align-right">Fecha de la operación</th>
                                 <th style="width: 96px;"></th>
@@ -2300,7 +2303,7 @@
                             @if (Model.PurchaseTransactionsByBroker.FirstOrDefault(g => g.Broker == "TR")?.Rows.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="6" class="empty-state-cell">No hay compras registradas para Trade Republic.</td>
+                                    <td colspan="7" class="empty-state-cell">No hay compras registradas para Trade Republic.</td>
                                 </tr>
                             }
                             else
@@ -2311,6 +2314,7 @@
                                         <td>@(string.IsNullOrWhiteSpace(row.Titulo) ? row.Concept : row.Titulo)</td>
                                         <td>@(string.IsNullOrWhiteSpace(row.TipoOperacion) ? (string.Equals(row.Concept, "VENTA", StringComparison.OrdinalIgnoreCase) ? "VENTA" : "COMPRA") : row.TipoOperacion)</td>
                                         <td class="text-align-right">@row.NumeroTitulos.ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("es-ES"))</td>
+                                        <td class="text-align-right">@(row.NumeroTitulos == 0 ? "—" : (Math.Abs(row.ImporteTotal) / Math.Abs(row.NumeroTitulos)).ToString("#,##0.00## €", System.Globalization.CultureInfo.GetCultureInfo("es-ES")))</td>
                                         <td class="text-align-right price-cell">@row.ImporteTotal.ToString("#,##0.00 €", System.Globalization.CultureInfo.GetCultureInfo("es-ES"))</td>
                                         <td class="text-align-right">@row.FechaOperacion.ToString("dd/MM/yyyy")</td>
                                         <td class="delete-cell">
@@ -2345,6 +2349,7 @@
                                 <th>Título</th>
                                 <th>Tipo operación</th>
                                 <th class="text-align-right">N.º títulos</th>
+                                <th class="text-align-right">Precio del título</th>
                                 <th class="text-align-right">Importe total</th>
                                 <th class="text-align-right">Fecha de la operación</th>
                                 <th style="width: 96px;"></th>
@@ -2354,7 +2359,7 @@
                             @if (Model.SaleTransactionsByBroker.FirstOrDefault(g => g.Broker == "TR")?.Rows.Count == 0)
                             {
                                 <tr>
-                                    <td colspan="6" class="empty-state-cell">No hay ventas registradas para Trade Republic.</td>
+                                    <td colspan="7" class="empty-state-cell">No hay ventas registradas para Trade Republic.</td>
                                 </tr>
                             }
                             else
@@ -2365,6 +2370,7 @@
                                         <td>@(string.IsNullOrWhiteSpace(row.Titulo) ? row.Concept : row.Titulo)</td>
                                         <td>@(string.IsNullOrWhiteSpace(row.TipoOperacion) ? (string.Equals(row.Concept, "VENTA", StringComparison.OrdinalIgnoreCase) ? "VENTA" : "COMPRA") : row.TipoOperacion)</td>
                                         <td class="text-align-right">@row.NumeroTitulos.ToString("#,##0.######", System.Globalization.CultureInfo.GetCultureInfo("es-ES"))</td>
+                                        <td class="text-align-right">@(row.NumeroTitulos == 0 ? "—" : (Math.Abs(row.ImporteTotal) / Math.Abs(row.NumeroTitulos)).ToString("#,##0.00## €", System.Globalization.CultureInfo.GetCultureInfo("es-ES")))</td>
                                         <td class="text-align-right price-cell">@row.ImporteTotal.ToString("#,##0.00 €", System.Globalization.CultureInfo.GetCultureInfo("es-ES"))</td>
                                         <td class="text-align-right">@row.FechaOperacion.ToString("dd/MM/yyyy")</td>
                                         <td class="delete-cell">
