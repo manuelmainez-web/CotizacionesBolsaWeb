@@ -1977,6 +1977,23 @@ tr.tx-page-hidden {
   font-weight: 400;
 }
 
+.cartera-head-figure {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.cartera-head-figure strong {
+  font-weight: 700;
+}
+
+.control-cotizaciones-title-text .cartera-head-figure {
+  margin-left: 0.5ch;
+  font-size: 1rem;
+}
+
 .market-tab-shell {
   margin-top: 8px;
 }

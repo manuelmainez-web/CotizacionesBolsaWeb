@@ -1510,6 +1510,7 @@ public class IndexModel : PageModel
     public decimal TotalGainPercent => TotalPurchaseValue == 0 ? 0m : (TotalGainValue / TotalPurchaseValue) * 100m;
 
     public decimal PensionPlansTotalValue => PensionPlans.Sum(p => p.Participaciones * p.ValorLiquidativo);
+    public decimal CarteraValoresCurrentValue => EtfsCurrentValue + FundsCurrentValue + StockHoldingsCurrentValue + PensionPlansTotalValue;
     public decimal PositionsCurrentValue => EtfsCurrentValue + FundsCurrentValue + PensionPlansTotalValue;
     public decimal CheckingAccountsTotalValue => CheckingAccounts.Sum(a => a.Balance);
     public decimal CashTotalValue => CashHoldings.Sum(c => c.Amount);
