@@ -1248,6 +1248,20 @@ tr.tx-page-hidden {
   letter-spacing: 0.02em;
 }
 
+/* Títulos "Evolución del importe de referencia..." con el mismo formato que "Resumen total de las posiciones". */
+.world-markets-panel[data-snapshot-panel="rendimiento"] .world-markets-title {
+  margin-left: 2ch;
+  font-size: 1.02rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+@media screen {
+  .world-markets-panel[data-snapshot-panel="rendimiento"] .world-markets-title {
+    color: #edf6ff;
+  }
+}
+
 .summary-label-gain {
   margin-left: auto;
   font-size: 1.02rem;
